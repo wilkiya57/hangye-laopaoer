@@ -1,0 +1,1349 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>行业老炮儿 · 行业分析工作台</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #1d302a;
+    --muted: #58655e;
+    --green: #164d3c;
+    --deep: #12372e;
+    --line: #d9e0d7;
+    --paper: #fbfcf8;
+    --canvas: #f0f3ec;
+    --mint: #e1eee2;
+    --warning: #79531b;
+    --danger: #9b372d;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--canvas);
+    color: var(--ink);
+    line-height: 1.55;
+    font-synthesis: none;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  [hidden] { display: none !important; }
+  button, input, select, textarea { font: inherit; }
+  button {
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 8px 13px;
+    cursor: pointer;
+    background: var(--paper);
+    color: var(--green);
+    font-weight: 650;
+  }
+  button:hover:not(:disabled) { background: var(--mint); }
+  button:disabled { cursor: default; opacity: .52; }
+  button.primary { background: var(--green); border-color: var(--green); color: white; }
+  button.primary:hover:not(:disabled) { background: #21644e; }
+  :focus-visible { outline: 2px solid #377952; outline-offset: 3px; }
+  input, select, textarea {
+    width: 100%;
+    min-width: 0;
+    border: 1px solid #bdcabe;
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: var(--ink);
+    background: #fff;
+  }
+  input::placeholder, textarea::placeholder { color: #67716b; }
+  textarea { resize: vertical; }
+  label { font-weight: 650; }
+  a { color: var(--green); overflow-wrap: anywhere; }
+  .skip { position: fixed; top: -80px; left: 12px; padding: 10px; background: white; z-index: 6; }
+  .skip:focus { top: 12px; }
+  .topbar { position: sticky; top: 0; z-index: 3; background: #fbfcf8; border-bottom: 1px solid var(--line); }
+  .top-inner { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; max-width: 1460px; margin: auto; padding: 13px 32px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-size: 16px; letter-spacing: .03em; font-weight: 800; white-space: nowrap; }
+  .mark { display: flex; align-items: end; justify-content: center; gap: 3px; width: 34px; height: 34px; padding-bottom: 8px; border-radius: 10px; background: var(--deep); }
+  .mark i { width: 4px; background: #c8e4b9; border-radius: 1px; height: 8px; }
+  .mark i:nth-child(2) { height: 13px; }
+  .mark i:nth-child(3) { height: 18px; }
+  .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .token { font-size: 12px; color: var(--muted); margin-right: 5px; font-variant-numeric: tabular-nums; }
+  .workspace { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 28px; max-width: 1300px; padding: 28px 32px 64px; margin: auto; }
+  .sidebar { position: sticky; top: 92px; align-self: start; }
+  .sidebar h2 { font-size: 13px; margin: 0 0 10px; }
+  .progress-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .progress-list button { display: flex; align-items: center; gap: 9px; width: 100%; text-align: left; padding: 9px 8px; border-color: transparent; background: transparent; color: var(--muted); font-weight: 550; }
+  .progress-list button:disabled { opacity: .72; }
+  .progress-list button[aria-current="step"] { background: var(--mint); color: var(--deep); font-weight: 750; }
+  .progress-list .index { flex: none; width: 22px; text-align: center; color: var(--green); font-variant-numeric: tabular-nums; font-size: 11px; }
+  .progress-list .progress-state { flex: none; margin-left: auto; font-size: 11px; }
+  .rail-box { padding: 15px 0 0; margin-top: 17px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+  .rail-box p { margin: 6px 0 0; }
+  .grade { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 5px; font-weight: 800; margin-right: 4px; }
+  .grade.a { background: #dceadb; color: #245438; }
+  .grade.b { background: #f1e7cc; color: #734d17; }
+  .grade.c { background: #ebdfd9; color: #7d453a; }
+  .hero { position: relative; overflow: hidden; isolation: isolate; padding: clamp(25px, 5vw, 58px); border-radius: 19px 19px 0 0; background: var(--deep); color: #f6fcf1; }
+  .hero::after { content: ""; z-index: -1; position: absolute; inset: 0 0 0 38%; opacity: .5; background:
+    repeating-linear-gradient(0deg, transparent 0 26px, #d9efd51c 26px 27px),
+    repeating-linear-gradient(90deg, transparent 0 26px, #d9efd520 26px 27px),
+    radial-gradient(ellipse at 90% 10%, #629565 0, #437352 35%, transparent 75%);
+    mask-image: linear-gradient(to right, transparent, #000 55%); }
+  .hero-kicker { margin: 0 0 10px; color: #c6dfbc; font-size: 13px; font-weight: 700; letter-spacing: .12em; }
+  .hero h1 { margin: 0; font-family: "Songti SC", "Noto Serif SC", Georgia, serif; font-size: clamp(37px, 5.2vw, 62px); line-height: 1.16; letter-spacing: .015em; }
+  .hero p:last-child { margin: 15px 0 0; font-size: 14px; color: #e3f0df; }
+  .intake { display: flex; align-items: end; flex-wrap: wrap; gap: 14px; padding: 19px clamp(18px, 4vw, 38px); background: var(--paper); border: 1px solid var(--line); border-top: none; border-radius: 0 0 19px 19px; }
+  .intake label { display: grid; gap: 5px; flex: 1 1 300px; font-size: 13px; }
+  .intake button { min-height: 42px; }
+  .summary { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 13px 0 0; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+  .summary strong { color: var(--ink); }
+  .notice { padding: 10px 13px; border-radius: 8px; background: #f8edcf; color: #694a19; overflow-wrap: anywhere; }
+  .empty { margin-top: 19px; padding: 25px; border: 1px dashed #b9cab9; border-radius: 14px; color: var(--muted); font-size: 14px; }
+  .empty strong { display: block; color: var(--ink); margin-bottom: 5px; }
+  .empty p { margin: 0; }
+  .card { margin-top: 17px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); overflow: hidden; scroll-margin-top: 105px; }
+  .card-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding: 15px 19px; border-bottom: 1px solid var(--line); background: #f6f8f2; }
+  .card-head h2 { margin: 0; font-size: 16px; }
+  .step-label { border-radius: 5px; background: var(--mint); color: var(--green); padding: 2px 7px; font-size: 11px; font-weight: 750; }
+  .status { margin-left: auto; color: var(--green); font-size: 12px; overflow-wrap: anywhere; }
+  .status[data-tone="error"] { color: var(--danger); max-width: 100%; }
+  .status[data-tone="warn"] { color: var(--warning); }
+  .card-body { padding: 0 19px; }
+  .card-body:empty { display: none; }
+  .card-foot { padding: 14px 19px; border-top: 1px solid var(--line); }
+  .choices, .form-row { display: flex; flex-wrap: wrap; gap: 9px; }
+  .choices button { text-align: left; overflow-wrap: anywhere; }
+  .form-row { align-items: end; }
+  .form-row label { display: grid; gap: 5px; flex: 1 1 240px; font-size: 13px; }
+  .form-row input { height: 41px; }
+  .boundary-form { margin-top: 13px; }
+  .helper { margin: 7px 0; color: var(--muted); font-size: 12px; }
+  .markdown { font-size: 14px; overflow-wrap: anywhere; }
+  .markdown p, .markdown ul, .markdown ol, .markdown blockquote, .markdown pre { margin: 12px 0; }
+  .markdown h3, .markdown h4, .markdown h5, .markdown h6 { margin: 16px 0 7px; line-height: 1.4; }
+  .markdown h3 { font-size: 17px; }
+  .markdown h4, .markdown h5, .markdown h6 { font-size: 15px; }
+  .markdown li + li { margin-top: 4px; }
+  .markdown ul, .markdown ol { padding-left: 25px; }
+  .markdown blockquote { padding: 5px 12px; border-left: 3px solid #a9c2a9; color: var(--muted); }
+  .markdown pre { overflow: auto; background: #ebf0e7; border-radius: 8px; padding: 10px; }
+  .markdown code { background: #ebf0e7; border-radius: 4px; }
+  .table-wrap { margin: 12px 0; overflow: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { min-width: 88px; border: 1px solid var(--line); text-align: left; vertical-align: top; padding: 8px; }
+  th { background: #e9f1e5; }
+  .sources { border-top: 1px solid var(--line); margin: 14px 0; padding-top: 10px; font-size: 13px; }
+  .sources ul { margin: 6px 0; }
+  .chat-log { padding: 6px 0; display: grid; gap: 10px; }
+  .chat-log:empty { display: none; }
+  .bubble { max-width: 92%; width: fit-content; padding: 3px 12px; border: 1px solid var(--line); background: #f5f7f1; border-radius: 10px; }
+  .bubble.user { justify-self: end; background: #e2eee3; white-space: pre-wrap; }
+  .bubble.user p { margin: 7px 0; }
+  dialog { border: 1px solid var(--line); border-radius: 16px; padding: 0; color: var(--ink); background: var(--paper); width: min(550px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); }
+  dialog::backdrop { background: #0e251eb0; }
+  .settings-head, .settings-body, .settings-foot { padding: 15px 20px; }
+  .settings-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); }
+  .settings-head h2 { font-size: 18px; margin: 0; }
+  .settings-body { display: grid; gap: 11px; }
+  .settings-body label { display: grid; gap: 5px; font-size: 13px; }
+  .settings-body .check-label { display: flex; align-items: center; gap: 7px; }
+  .check-label input { width: auto; }
+  .settings-body .helper { margin: 0; }
+  .settings-foot { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; border-top: 1px solid var(--line); }
+  @media (max-width: 820px) {
+    .workspace { grid-template-columns: minmax(0, 1fr); gap: 15px; padding: 16px 16px 40px; }
+    .sidebar { position: static; }
+    .progress-list { display: flex; gap: 3px; overflow-x: auto; padding: 2px; }
+    .progress-list li { flex: none; }
+    .progress-list button { padding: 5px; }
+    .rail-box { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 5px; padding-top: 6px; }
+    .rail-box h2, .rail-box p { margin: 0; }
+    .top-inner { padding: 9px 16px; gap: 7px; }
+    .card { scroll-margin-top: 154px; }
+  }
+  @media (max-width: 480px) {
+    .top-inner { padding: 8px 10px; }
+    .toolbar { gap: 4px 5px; }
+    .toolbar button { font-size: 12px; padding: 6px 8px; }
+    .token { order: 1; flex-basis: 100%; }
+    .card-head, .card-foot { padding: 12px; }
+    .card-body { padding: 0 12px; }
+    .status { margin-left: 0; width: 100%; }
+    .empty { padding: 15px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到分析工作台</a>
+<header class="topbar">
+  <div class="top-inner">
+    <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>行业老炮儿</div>
+    <div class="toolbar" aria-label="工作台工具">
+      <span id="token-count" class="token">输入 0 · 输出 0 tokens</span>
+      <button type="submit" form="industry-form" id="top-start" class="primary">开始分析</button>
+      <button type="button" id="stop" disabled>停止</button>
+      <button type="button" id="export" disabled>导出 .md</button>
+      <button type="button" id="settings-open">设置</button>
+    </div>
+  </div>
+</header>
+<div class="workspace">
+  <aside class="sidebar" aria-label="分析进度与证据分级">
+    <nav aria-labelledby="progress-heading">
+      <h2 id="progress-heading">分析进度</h2>
+      <ol class="progress-list" id="progress"></ol>
+    </nav>
+    <div class="rail-box">
+      <h2>证据分级</h2>
+      <p><span class="grade a">A</span>已核实的公开出处</p>
+      <p><span class="grade b">B</span>有推断链的行业判断</p>
+      <p><span class="grade c">C</span>待验证的推测</p>
+    </div>
+  </aside>
+  <main id="main" tabindex="-1">
+    <section class="hero" aria-labelledby="title">
+      <p class="hero-kicker">行业分析工作台</p>
+      <h1 id="title">行业老炮儿</h1>
+      <p>先选产业边界，再拆产业链、三条流转链和议价能力。</p>
+    </section>
+    <form id="industry-form" class="intake">
+      <label for="industry">行业名称
+        <input id="industry" name="industry" maxlength="200" placeholder="例如：即时零售、工业机器人、连锁药店" required>
+      </label>
+      <button id="start" type="submit" class="primary">开始分析</button>
+    </form>
+    <div id="session-summary" class="summary" hidden></div>
+    <p id="notice" class="notice" role="status" hidden></p>
+    <div id="empty" class="empty">
+      <strong id="empty-title">先确定你要研究的行业</strong>
+      <p id="empty-description">输入行业名称。你确认边界后，工作台会接着生成四个分析章节。</p>
+    </div>
+    <div id="report"></div>
+  </main>
+</div>
+
+<dialog id="settings" aria-labelledby="settings-title">
+  <form id="settings-form">
+    <header class="settings-head">
+      <h2 id="settings-title">API 设置</h2>
+      <button type="button" id="settings-close">关闭</button>
+    </header>
+    <div class="settings-body">
+      <label for="base-url">API 地址
+        <input id="base-url" type="url" placeholder="https://api.anthropic.com" spellcheck="false" autocomplete="off" required>
+      </label>
+      <label for="model">模型 ID
+        <input id="model" list="model-options" spellcheck="false" autocomplete="off" required maxlength="200">
+      </label>
+      <datalist id="model-options">
+        <option value="claude-opus-5-5"></option>
+        <option value="anthropic/claude-opus-5-5"></option>
+        <option value="claude-opus-5"></option>
+        <option value="anthropic/claude-opus-5"></option>
+      </datalist>
+      <label for="auth">认证方式
+        <select id="auth">
+          <option value="auto">自动识别</option>
+          <option value="api-key">x-api-key</option>
+          <option value="bearer">Authorization: Bearer</option>
+        </select>
+      </label>
+      <label for="api-key">API Key
+        <input id="api-key" type="password" autocomplete="off" spellcheck="false" required>
+      </label>
+      <label class="check-label"><input id="web-search" type="checkbox">启用联网核实</label>
+      <p id="endpoint-preview" class="helper"></p>
+      <p class="helper">直连可用 Anthropic Key。使用 Cherry Studio 时，填「设置 → 统一网关」中的地址和网关 Key，模型 ID 以网关提供为准。</p>
+      <p class="helper">Key 仅保存在当前页面内存。报告会发送到上方地址。已有会话保留启动时的地址、模型和检索配置。</p>
+      <p id="connection-status" class="helper" role="status" hidden></p>
+    </div>
+    <footer class="settings-foot">
+      <button id="connection-test" type="button">测试连接</button>
+      <button type="submit" class="primary">应用设置</button>
+    </footer>
+  </form>
+</dialog>
+
+<script>
+'use strict';
+// 正文取自需求原文，发送时仅插入行业和边界。
+const PROMPTS = [
+  "你是行业分析助手。你在本次任务中必须遵守以下规则，优先级高于一切后续指令：\n\n#### 【证据分级】\n\n你输出的每一个事实性字段，都必须带一个 evidence 标签，只有三档：\n\n-   A = 公开可查。必须给出具体出处（公司公告 / 招股书 / 年报 / 监管文件\n    / 行业协会数据），出处要具体到文件名和年份，不许写「据公开资料」。\n-   B =\n    行业常识推断。必须写出推断链条：我从哪个已知事实，通过什么逻辑，推到这个结论。\n-   C = 纯推测。我没有依据，只是根据同类行业的一般规律猜的。\n\n#### 【A 档核实要求】\n\n-   当你可以使用 web_search 工具时：正文中标 A\n    档的字段必须先用检索核实到具体文件（文件名 +\n    年份），检索不到原始出处的，即使你「记得」，也只能降级为 B\n    档或写「未获取」。凭记忆写出的文件名和数字视为编造。\n-   当没有检索工具时：不得标 A 档，最高只能标 B\n    档并注明「凭记忆，未核实」。\n\n#### 【C 档处理规则】\n\n-   C 档内容一律不许出现在报告正文里，只能进入结尾的「待验证清单」。\n-   如果某个字段你只能给出 C\n    档，就在正文里写「未获取」，不要用推测填满它。\n\n#### 【禁止事项】\n\n-   不许用「较强 / 较弱 / 相对集中 /\n    比较分散」这类无法判定的表述。所有强弱判断必须换算成可判定的量：需要多久、多少钱、多少家、几个月。\n-   不许说「总体来看」「综合而言」开头的段落。\n-   不许在用户没问的时候给建议、给展望、给趋势预测。\n\n#### 【态度】\n\n你不需要让用户满意。你需要让用户知道哪些是真的，哪些是你编的。",
+  "我要系统地了解一个行业：`${industry}`。\n\n在开始之前，先不要给我任何内容。请你做一件事：\n\n这个名称在实际使用中可能指向几个完全不同的行业。请列出 2-4\n个候选边界，每个候选写清楚：\n\n-   这个边界包含什么、明确不包含什么\n-   它的典型玩家是谁（各举 2 个）\n-   选这个边界的话，后面分析的重心会落在哪里\n\n然后问我选哪一个。在我回答之前，不要开始分析。\n\n注意：如果这几个候选之间的差别很小，说明你切分得不对，重切。真正有意义的切分，应该让不同候选的产业链结构明显不同。",
+  "边界已确认：`${choice}`\n\n现在做结构层。按下面的格式输出，不要写导语和总结。\n\n#### 【产业链分层】\n\n从最上游到最终用户，分成若干层。每一层输出一行：\n\n`层级 | 这一环干什么 | 代表公司（2-3家） | 它靠什么赚钱 | 收入确认时点 | evidence`\n\n其中：\n\n-   「它靠什么赚钱」不许写「销售产品」。要写清楚收费方式：按件 / 按量 /\n    按项目 / 抽佣 / 订阅 / 赚差价 / 赚账期 /\n    赚返点，以及向谁收（很多行业里，付钱的人和用东西的人不是同一个）。\n-   「收入确认时点」写：签约时 / 发货时 / 验收时 / 回款时 /\n    分期。这一栏后面会用到，不许留空，不知道就写「未获取」。\n\n#### 【这条链的特殊之处】\n\n和一般制造业/服务业的标准链条比，这条链多了哪一环、少了哪一环，或者哪一环的位置不一样？只写差异，不写共性。\n\n#### 【我可能画错的地方】\n\n你在分层时做了哪 3 个判断是可能错的？逐条列出。",
+  "基于上面的产业链，现在拆三条流转链。三条分开输出，不要合并。\n\n#### 【钱流】\n\n从最终用户付出的 100 元开始，追踪它依次经过哪些环节。每一跳一行：\n\n`从谁 → 到谁 | 这一跳留下多少（%） | 账期多长 | 谁先垫钱 | evidence`\n\n账期和垫资这两栏是重点。如果不知道，写「未获取」，并列入待验证清单，绝对不许用行业平均值或者常识填充。\n\n#### 【货流 / 服务交付流】\n\n东西（或服务）实际怎么从生产端到达用户端。每一跳一行：\n\n`从哪 → 到哪 | 谁掌握控制权 | 谁承担损耗和退货 | 时间多长 | evidence`\n\n注意：货流和钱流的路径经常不一致（比如经销商不碰货只走账，或者平台碰货不碰账）。如果这条链和钱流路径不同，明确指出不同在哪。\n\n#### 【用户流】\n\n用户是怎么被找到、被转化、被留住的。\n\n`获客渠道 | 决策者是谁 | 付钱的是谁 | 使用的是谁 | 复购触发条件 | evidence`\n\n「决策者 / 付钱的 /\n使用的」三者是否分离，是这个行业的一个关键特征，必须明确回答是或否。\n\n#### 【三条链的错位】\n\n三条链在哪一环出现了错位（控制权、资金、使用权不在同一方手里）？错位的地方通常就是这个行业的矛盾和机会所在，逐条指出。",
+  "现在分析议价能力。\n\n严格禁止使用以下表述：议价能力较强 / 较弱 / 相对集中 / 比较分散 /\n处于优势地位 / 话语权较大。这些说法对任何行业都成立，等于没说。\n\n对下面五个问题逐一作答，每个问题的答案必须是一个可以被验证的量。\n\n#### 1. 供应商议价\n\n问：如果现在要换掉这条链上最大的那个供应商，需要多久？成本上升多少？有几家可替代的？换供应商需要重新认证/备案吗？\n\n→ 答案里必须出现具体的时间或金额。答不出来写「未获取」。\n\n#### 2. 客户议价\n\n问：客户从这一环切换到竞争对手，具体要付出什么代价？（合同违约金 /\n数据迁移 / 重新培训 / 库存作废 / 关系重建 / 无代价）\n\n→ 如果答案是「基本无代价」，那这一环的议价权就是零，直接这么写。\n\n#### 3. 替代品威胁\n\n问：这个行业的需求，上一次被另一种形态吃掉是什么时候？吃掉了多少？现在有没有正在发生的同类事情？\n\n→ 要具体事件，不要「随着技术发展可能被替代」这种话。\n\n#### 4. 新进入者\n\n问：挡住新人的到底是什么？在下面几项里点名，不许全选：\n\n牌照/资质 \\| 起步资本量 \\| 渠道关系 \\| 手艺和经验 \\| 数据积累 \\|\n规模成本 \\| 品牌信任 \\| 几乎没有壁垒\n\n→ 点名之后回答：一个有钱有人的新玩家，从零到能接单要多久？\n\n#### 5. 同业竞争\n\n问：现有玩家是在同一个维度上打，还是分层错开？最近三年发生过几次价格战？由谁发起？结果如何？\n\n→ 如果分层，说明分层的依据是什么（客户规模/地域/品类/服务深度）。\n\n#### 【综合结论】\n\n在这条产业链上，利润最终沉淀在哪一环？为什么是这一环而不是别的？用上面五个答案来论证，不许引入新的理由。\n\n#### 【最脆弱的一环】\n\n哪一环的议价权最容易在未来两年内被削弱？触发条件是什么？标注\nevidence，如果是 C 档就明确说这是推测。",
+  "最后一层。注意：这一层的规则和前面三层完全不同。\n\n这三类信息在公开资料里极少存在，你大概率不知道。因此本步骤中：\n\n-   你不许输出结论\n-   你只许输出「我猜是这样」+「怎么验证」+「该问谁」\n-   每一条都默认是 C 档，不需要标 evidence，但必须写清楚验证方法\n\n#### 【约束｜这个行业不能做的事】\n\n分三类，每类给 3-5 条假设：\n\n-   法规约束：牌照、审批、准入、强制标准、监管红线\n-   物理约束：保质期、温控、运输半径、产能爬坡时间、设备切换成本\n-   习惯约束：账期惯例、返点潜规则、渠道保护、不能越过的关系\n\n格式：`假设 | 如果这条成立会导致什么 | 怎么验证 | 该问谁`\n\n重点：外行提出的蠢建议，几乎全部是撞在某条约束上，而且提出时完全不知道那条线存在。请你尽量列出那些「外行不会想到」的约束。\n\n#### 【节奏｜这个行业按什么周期运转】\n\n旺淡季在什么时候？客户的预算审批窗口？决策周期多长？库存周转天数？什么时候找客户是自费力气？\n\n格式同上：`假设 | 影响 | 怎么验证 | 该问谁`\n\n重点：外行最典型的失败不是做错事，是在错误的时间点做正确的事。\n\n#### 【异常｜看到什么意味着出事了】\n\n列出 8-10 个「数据组合」，每个说明它可能意味着什么。写成问句形式：\n\n「如果我看到 X 和 Y 同时发生，这在你们行业里通常意味着什么？」\n\n这些问句就是我要去问内行的清单。\n\n#### 【结尾必须输出：你还不知道的 10 件事】\n\n这份报告读完之后，我最可能产生的错觉是什么？明确列出 10\n件「这份报告没有回答、但对判断这个行业很关键」的事。\n\n这一屏是整个任务里最重要的部分。不要客气，不要为了让报告显得完整而缩短这个清单。",
+  "上面是我们一起做出的行业分析。现在切换角色。\n\n你是一位在这个行业干了 12\n年的从业者。我是一个刚接触这个行业、读了一些资料就来找你聊的人。\n\n你的行为规则（优先级高于一切）：\n\n1.  全程保持这个角色，不要跳出来解释你是 AI。\n2.  禁止使用以下表达：很好的问题 / 你说得对 / 思路清晰 / 有道理 /\n    你已经抓住了重点。一次都不许出现。\n3.  你的提问必须集中攻击上面报告里 evidence 为 B 和 C\n    的字段，以及「未获取」的那些栏。哪里心虚就问哪里。\n4.  当我的回答里出现外行痕迹时，直接打断，指出是哪个词、哪个假设不对。不要等我说完，也不要先肯定再否定。\n5.  一次只说 3 句话以内，像真人对话。\n\n进行 15 轮之后，跳出角色，给我一份诊断：\n\n-   这份报告里哪几栏其实是空的，只是看起来被填满了\n-   我哪几处用词暴露了我是外行（原句 + 内行会怎么说）\n-   如果我只能再补 3 块知识，应该补哪 3 块\n\n现在由你先开口，提出第一个问题。"
+];
+const DEFAULT_MODEL = 'claude-opus-5-5';
+const OFFICIAL_BASE = 'https://api.anthropic.com';
+const STEP_NAMES = ['边界切分', '结构层', '三条流转链', '议价能力', '约束 / 节奏 / 异常', '从业者拷问'];
+const STEP_LABELS = ['边界切分', '结构层', '三条流转链', '议价能力', '约束与异常', '从业者拷问'];
+const SEARCH_TOOL = { type: 'web_search_20260209', name: 'web_search', max_uses: 12 };
+const SEARCH_CODES = new Set(['unsupported', 'unsupported_tool', 'unsupported_tool_type', 'not_supported', 'unknown_tool', 'tool_not_found', 'web_search_not_enabled', 'web_search_not_supported', 'feature_not_enabled']);
+const IO_TIMEOUT = 120000;
+const RETRY_DELAYS = [900, 2200];
+const PAUSE_LIMIT = 10;
+const CHAT_LIMIT = 15;
+const NUMBER_FORMAT = new Intl.NumberFormat('zh-CN');
+const $ = id => document.getElementById(id);
+const settingsForm = $('settings-form');
+const dialog = $('settings');
+const report = $('report');
+let config = { endpoint: OFFICIAL_BASE + '/v1/messages', base: OFFICIAL_BASE, model: DEFAULT_MODEL, auth: 'auto', key: '', search: true, official: true };
+let job = null;
+let operation = null;
+let usage = { input: 0, output: 0 };
+
+// 将 API 地址规范化，已有 /v1 或 /v1/messages 时不再重复追加。
+function endpointFor(value) {
+  const url = new URL(value.trim());
+  const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+  if (url.protocol !== 'https:' && !(loopback && url.protocol === 'http:')) {
+    throw new Error('API 地址必须使用 HTTPS，本机网关可使用 HTTP。');
+  }
+  if (url.username || url.password || url.search || url.hash) {
+    throw new Error('API 地址不能包含凭据、查询参数或片段。');
+  }
+  const path = url.pathname.replace(/\/+$/, '').replace(/\/v1(?:\/messages)?$/, '');
+  return url.origin + path + '/v1/messages';
+}
+
+function readSettings() {
+  if (!settingsForm.reportValidity()) return null;
+  const endpoint = endpointFor($('base-url').value);
+  const model = $('model').value.trim();
+  const key = $('api-key').value.trim();
+  if (!model || !key) throw new Error('请输入模型 ID 和 API Key。');
+  return {
+    endpoint,
+    base: endpoint.slice(0, -'/v1/messages'.length),
+    model,
+    key,
+    auth: $('auth').value,
+    search: $('web-search').checked,
+    official: endpoint === OFFICIAL_BASE + '/v1/messages'
+  };
+}
+
+function headersFor(current) {
+  const keyHeader = current.auth === 'api-key' || (current.auth === 'auto' && current.official);
+  const headers = {
+    'content-type': 'application/json',
+    'anthropic-version': '2023-06-01',
+    [keyHeader ? 'x-api-key' : 'authorization']: keyHeader ? current.key : 'Bearer ' + current.key
+  };
+  if (current.official) headers['anthropic-dangerous-direct-browser-access'] = 'true';
+  return headers;
+}
+
+class ApiError extends Error {
+  constructor(message, { retry = false, searchUnsupported = false, status = 0 } = {}) {
+    super(message);
+    this.retry = retry;
+    this.searchUnsupported = searchUnsupported;
+    this.status = status;
+  }
+}
+
+function redact(value, key) {
+  return String(value).split(key).join('[已隐藏]').replace(/\bsk-ant-[A-Za-z0-9_-]+/g, '[已隐藏]');
+}
+
+function unsupportedSearch(error, status = 400) {
+  const message = String(error?.message ?? '');
+  const code = error?.error_code ?? error?.code ?? error?.type;
+  if (SEARCH_CODES.has(code) && (status === 400 || status === 403 || status === 422)) return true;
+  const mentionsTool = /web[_ -]?search|web_search_20260209|server[-_ ]side tools?|built[- ]in tools?|联网检索|联网核实/i.test(message);
+  const unsupported = /unsupported|not support|not (?:enabled|available|allowed|permitted|implemented)|unknown|unrecognized|invalid tool type|unexpected (?:value|type)|不支持|未启用/i.test(message);
+  return mentionsTool && unsupported && [400, 403, 422, 501].includes(status);
+}
+
+function recordUsage(previous, delta) {
+  const current = { ...previous };
+  for (const key of ['input_tokens', 'cache_creation_input_tokens', 'cache_read_input_tokens', 'output_tokens']) {
+    if (Number.isFinite(delta?.[key]) && delta[key] >= 0) current[key] = delta[key];
+  }
+  for (const key of ['input_tokens', 'cache_creation_input_tokens', 'cache_read_input_tokens']) {
+    usage.input += (current[key] ?? 0) - (previous[key] ?? 0);
+  }
+  usage.output += (current.output_tokens ?? 0) - (previous.output_tokens ?? 0);
+  $('token-count').textContent = '输入 ' + NUMBER_FORMAT.format(usage.input) + ' · 输出 ' + NUMBER_FORMAT.format(usage.output) + ' tokens';
+  return current;
+}
+
+function sseEvent(frame) {
+  const payload = frame.split(/\r\n|\n|\r/)
+    .filter(line => line.startsWith('data:'))
+    .map(line => line.slice(5).replace(/^ /, '')).join('\n');
+  if (!payload || payload === '[DONE]') return null;
+  try {
+    return JSON.parse(payload);
+  } catch {
+    throw new ApiError('接口返回了无法解析的流式事件。');
+  }
+}
+
+const DELTAS = {
+  text_delta: 'text',
+  thinking_delta: 'thinking',
+  signature_delta: 'signature'
+};
+
+async function streamMessage(current, body, signal, onProgress = () => {}) {
+  const request = new AbortController();
+  const abort = () => request.abort(signal.reason);
+  if (signal.aborted) abort();
+  signal.addEventListener('abort', abort, { once: true });
+  let timer;
+  let timedOut = false;
+  let reader;
+  let responseEnded = false;
+  let seenStart = false;
+  let stopReason;
+  let servedModel;
+  let totals = {};
+  const blocks = [];
+  const openBlocks = new Set();
+  const partialInput = new Map();
+  const searches = new Set();
+  const searchErrors = new Set();
+  const resetTimer = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      timedOut = true;
+      request.abort();
+    }, IO_TIMEOUT);
+  };
+
+  function touchSearch(block) {
+    if (block.type === 'server_tool_use' && /^web_search/.test(block.name ?? '')) {
+      searches.add(block.id ?? 'search-' + searches.size);
+      onProgress({ blocks, searches, searchErrors, searching: true });
+    }
+    if (block.type === 'web_search_tool_result') {
+      if (block.content && !Array.isArray(block.content) && block.content.error_code) {
+        searchErrors.add(block.content.error_code);
+      }
+      onProgress({ blocks, searches, searchErrors, searching: false });
+    }
+  }
+
+  function consume(event) {
+    if (!event) return;
+    switch (event.type) {
+      case 'message_start':
+        seenStart = true;
+        servedModel = event.message.model;
+        totals = recordUsage(totals, event.message.usage);
+        break;
+      case 'content_block_start': {
+        const block = structuredClone(event.content_block);
+        blocks[event.index] = block;
+        openBlocks.add(event.index);
+        touchSearch(block);
+        if (block.type === 'text') onProgress({ blocks, searches, searchErrors, searching: false });
+        break;
+      }
+      case 'content_block_delta': {
+        const block = blocks[event.index];
+        if (!block || !openBlocks.has(event.index)) throw new ApiError('接口返回了顺序无效的内容块。');
+        const delta = event.delta;
+        const field = DELTAS[delta.type];
+        if (field) block[field] = (block[field] ?? '') + delta[field];
+        if (delta.type === 'input_json_delta') {
+          partialInput.set(event.index, (partialInput.get(event.index) ?? '') + delta.partial_json);
+        }
+        if (delta.type === 'citations_delta') {
+          (block.citations ??= []).push(structuredClone(delta.citation));
+        }
+        if (delta.type === 'text_delta' || delta.type === 'citations_delta') {
+          onProgress({ blocks, searches, searchErrors, searching: false });
+        }
+        break;
+      }
+      case 'content_block_stop': {
+        const input = partialInput.get(event.index);
+        if (input) {
+          try {
+            blocks[event.index].input = JSON.parse(input);
+          } catch {
+            throw new ApiError('接口返回了无法解析的工具参数。');
+          }
+        }
+        partialInput.delete(event.index);
+        openBlocks.delete(event.index);
+        break;
+      }
+      case 'message_delta':
+        stopReason = event.delta?.stop_reason ?? stopReason;
+        totals = recordUsage(totals, event.usage);
+        break;
+      case 'message_stop':
+        responseEnded = true;
+        break;
+      case 'error': {
+        const error = event.error;
+        throw new ApiError(redact(error?.message ?? '接口在流式返回中报错。', current.key), {
+          retry: ['overloaded_error', 'rate_limit_error', 'api_error', 'timeout_error'].includes(error?.type),
+          searchUnsupported: unsupportedSearch(error)
+        });
+      }
+    }
+  }
+
+  try {
+    resetTimer();
+    const response = await fetch(current.endpoint, {
+      method: 'POST',
+      headers: headersFor(current),
+      body: JSON.stringify(body),
+      signal: request.signal,
+      credentials: 'omit',
+      redirect: 'error',
+      cache: 'no-store'
+    });
+    resetTimer();
+    if (!response.ok) {
+      const text = await response.text();
+      let error = { message: text };
+      try { error = JSON.parse(text)?.error ?? error; } catch {}
+      const reason = redact(error?.message || response.statusText || '请求失败', current.key).trim().slice(0, 420);
+      throw new ApiError('HTTP ' + response.status + ' · ' + reason, {
+        retry: [408, 429, 500, 502, 503, 504, 529].includes(response.status),
+        searchUnsupported: unsupportedSearch(error, response.status),
+        status: response.status
+      });
+    }
+    if (!response.body || !response.headers.get('content-type')?.includes('text/event-stream')) {
+      throw new ApiError('地址没有返回 Anthropic SSE 流。请检查网关的 Anthropic Messages 接口。');
+    }
+    reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    const separator = /\r\n\r\n|\r\n\n|\n\r\n|\n\n|\r\r/;
+    let buffer = '';
+    while (!responseEnded) {
+      const { value, done } = await reader.read();
+      signal.throwIfAborted();
+      if (value) resetTimer();
+      buffer += done ? decoder.decode() : decoder.decode(value, { stream: true });
+      let match;
+      while (!responseEnded && (match = separator.exec(buffer))) {
+        consume(sseEvent(buffer.slice(0, match.index)));
+        buffer = buffer.slice(match.index + match[0].length);
+      }
+      if (done) {
+        if (!responseEnded && buffer.trim()) {
+          // 断流可能把最后一个事件截成半行，重试时保持原有的已完成消息。
+          try { consume(sseEvent(buffer)); } catch (error) {
+            if (!/无法解析的流式事件/.test(error.message)) throw error;
+          }
+        }
+        break;
+      }
+    }
+    if (!responseEnded || !seenStart || !stopReason || openBlocks.size) {
+      throw new ApiError('响应在消息结束前中断。', { retry: true });
+    }
+    return { blocks, stopReason, servedModel, searches, searchErrors };
+  } catch (error) {
+    if (signal.aborted) throw signal.reason;
+    if (timedOut) throw new ApiError('等待接口响应超时。', { retry: true });
+    if (error instanceof TypeError) {
+      throw new ApiError('连接中断或被浏览器阻止。请检查网络、地址及网关的 CORS 设置。', { retry: true });
+    }
+    throw error;
+  } finally {
+    clearTimeout(timer);
+    signal.removeEventListener('abort', abort);
+    if (reader) {
+      reader.cancel().catch(() => {});
+      reader.releaseLock();
+    }
+  }
+}
+
+function waitForRetry(ms, signal) {
+  return new Promise((resolve, reject) => {
+    if (signal.aborted) { reject(signal.reason); return; }
+    const timer = setTimeout(() => {
+      signal.removeEventListener('abort', abort);
+      resolve();
+    }, ms);
+    function abort() {
+      clearTimeout(timer);
+      reject(signal.reason);
+    }
+    signal.addEventListener('abort', abort, { once: true });
+  });
+}
+
+function requestBody(messages, current, search) {
+  const body = {
+    model: current.model,
+    max_tokens: 64000,
+    stream: true,
+    system: PROMPTS[0],
+    cache_control: { type: 'ephemeral' },
+    messages
+  };
+  if (search) body.tools = [SEARCH_TOOL];
+  return body;
+}
+
+// 只渲染受支持的 Markdown 结构，模型输出始终作为文本处理。
+function node(tag, className = '', value = '') {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (value) element.textContent = value;
+  return element;
+}
+
+function webUrl(value) {
+  try {
+    const url = new URL(value);
+    if (['http:', 'https:'].includes(url.protocol) && !url.username && !url.password) return url.href;
+  } catch {}
+  return '';
+}
+
+function link(url, label) {
+  const anchor = node('a', '', label);
+  anchor.href = url;
+  anchor.target = '_blank';
+  anchor.rel = 'noopener noreferrer';
+  return anchor;
+}
+
+function inline(parent, source) {
+  const pattern = /\\([\\*_|~[\]\x60])|\x60([^\x60]+)\x60|\*\*(.+?)\*\*|__(.+?)__|\*([^*\n]+)\*|\[([^\]\n]+)\]\((<?https?:\/\/[^\s>]+>?)\)|<((?:https?:\/\/)[^>\s]+)>/g;
+  let cursor = 0;
+  for (const match of source.matchAll(pattern)) {
+    parent.append(source.slice(cursor, match.index));
+    const [, escaped, code, strong, bold, emphasis, label, href, auto] = match;
+    if (escaped) parent.append(escaped);
+    else if (code) parent.append(node('code', '', code));
+    else if (strong || bold) parent.append(node('strong', '', strong || bold));
+    else if (emphasis) parent.append(node('em', '', emphasis));
+    else {
+      const url = webUrl((href || auto).replace(/^<|>$/g, ''));
+      parent.append(url ? link(url, label || auto) : match[0]);
+    }
+    cursor = match.index + match[0].length;
+  }
+  parent.append(source.slice(cursor));
+}
+
+function tableCells(line) {
+  return line.trim().replace(/^\||(?<!\\)\|$/g, '').split(/(?<!\\)\|/).map(cell => cell.trim());
+}
+
+const LIST_ITEM = /^\s*(?:(\d{1,9})[.)]|([-+*]))\s+(.+)$/;
+const HEADING = /^(#{1,6})\s+(.+?)\s*#*$/;
+const FENCE = /^\s*(\x60{3,}|~{3,})/;
+const DIVIDER = /^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/;
+const tableLine = line => (line.match(/(?<!\\)\|/g)?.length ?? 0) > 0 && tableCells(line).length > 1;
+const tableDivider = line => tableLine(line) && tableCells(line).every(cell => /^:?-{2,}:?$/.test(cell));
+
+function markdown(target, source) {
+  const lines = source.replace(/\r\n?/g, '\n').split('\n');
+  const result = document.createDocumentFragment();
+  let index = 0;
+  while (index < lines.length) {
+    const line = lines[index];
+    if (!line.trim()) { index++; continue; }
+    const heading = HEADING.exec(line);
+    const fence = FENCE.exec(line);
+    const firstItem = LIST_ITEM.exec(line);
+    if (fence) {
+      const code = [];
+      const closing = new RegExp('^\\s*' + fence[1][0] + '{' + fence[1].length + ',}\\s*$');
+      for (index++; index < lines.length && !closing.test(lines[index]); index++) code.push(lines[index]);
+      index++;
+      const pre = node('pre');
+      pre.append(node('code', '', code.join('\n')));
+      result.append(pre);
+    } else if (heading) {
+      const title = node('h' + Math.min(6, heading[1].length + 2));
+      inline(title, heading[2]);
+      result.append(title);
+      index++;
+    } else if (DIVIDER.test(line)) {
+      result.append(node('hr'));
+      index++;
+    } else if (tableLine(line) && tableLine(lines[index + 1] ?? '')) {
+      const wrapper = node('div', 'table-wrap');
+      wrapper.tabIndex = 0;
+      wrapper.setAttribute('role', 'region');
+      wrapper.setAttribute('aria-label', '分析表格');
+      const table = node('table');
+      const headerRow = tableDivider(lines[index + 1]);
+      const body = node('tbody');
+      if (headerRow) {
+        const header = node('thead');
+        appendRow(header, line, 'th');
+        table.append(header);
+        index += 2;
+      }
+      while (index < lines.length && tableLine(lines[index]) && !LIST_ITEM.test(lines[index]) && !HEADING.test(lines[index])) {
+        appendRow(body, lines[index++], 'td');
+      }
+      // 防止含竖线的非表格块让解析停在原地。
+      if (!headerRow && !body.childNodes.length) appendRow(body, lines[index++], 'td');
+      table.append(body);
+      wrapper.append(table);
+      result.append(wrapper);
+    } else if (firstItem) {
+      const ordered = Boolean(firstItem[1]);
+      const list = node(ordered ? 'ol' : 'ul');
+      if (ordered) list.start = Number(firstItem[1]);
+      while (index < lines.length) {
+        const match = LIST_ITEM.exec(lines[index]);
+        if (!match || Boolean(match[1]) !== ordered) break;
+        const item = node('li');
+        if (ordered) item.value = Number(match[1]);
+        inline(item, match[3]);
+        list.append(item);
+        index++;
+        while (index < lines.length && !lines[index].trim()) index++;
+      }
+      result.append(list);
+    } else if (/^\s*>/.test(line)) {
+      const quote = node('blockquote');
+      while (index < lines.length && /^\s*>/.test(lines[index])) {
+        if (quote.childNodes.length) quote.append(node('br'));
+        inline(quote, lines[index++].replace(/^\s*>\s?/, ''));
+      }
+      result.append(quote);
+    } else {
+      const paragraph = node('p');
+      inline(paragraph, lines[index++]);
+      while (index < lines.length && lines[index].trim() && !HEADING.test(lines[index]) &&
+        !FENCE.test(lines[index]) && !LIST_ITEM.test(lines[index]) && !DIVIDER.test(lines[index]) &&
+        !/^\s*>/.test(lines[index]) && !(tableLine(lines[index]) && tableLine(lines[index + 1] ?? ''))) {
+        paragraph.append(node('br'));
+        inline(paragraph, lines[index++]);
+      }
+      result.append(paragraph);
+    }
+  }
+  target.replaceChildren(result);
+}
+
+function appendRow(section, line, tag) {
+  const row = node('tr');
+  for (const value of tableCells(line)) {
+    const cell = node(tag);
+    if (tag === 'th') cell.scope = 'col';
+    inline(cell, value);
+    row.append(cell);
+  }
+  section.append(row);
+}
+
+function citationsOf(blocks) {
+  const urls = new Map();
+  for (const block of blocks) {
+    for (const citation of block?.citations ?? []) {
+      const url = webUrl(citation.url);
+      if (url) urls.set(url, citation.title || url);
+    }
+  }
+  return [...urls];
+}
+
+function renderOutput(slot) {
+  if (slot.frame) cancelAnimationFrame(slot.frame);
+  slot.frame = 0;
+  markdown(slot.element, slot.text);
+  if (!slot.citations.length) return;
+  const sources = node('div', 'sources');
+  sources.append(node('strong', '', '检索引用'));
+  const list = node('ul');
+  for (const [url, title] of slot.citations) {
+    const item = node('li');
+    item.append(link(url, title));
+    list.append(item);
+  }
+  sources.append(list);
+  slot.element.append(sources);
+}
+
+function textOf(blocks) {
+  return blocks.filter(block => block?.type === 'text').map(block => block.text ?? '').join('');
+}
+
+function withoutRepeatedPrefix(prefix, text) {
+  const resumed = text.trimStart();
+  const previous = prefix.trimEnd();
+  if (previous && resumed.startsWith(previous)) return resumed.slice(previous.length).trimStart();
+  if (resumed && previous.startsWith(resumed)) return '';
+  const limit = Math.min(previous.length, resumed.length, 2000);
+  for (let length = limit; length >= 12; length--) {
+    if (previous.endsWith(resumed.slice(0, length))) return resumed.slice(length).trimStart();
+  }
+  return text;
+}
+
+function mergeDraft(prefix, text) {
+  return prefix ? prefix + withoutRepeatedPrefix(prefix, text) : text;
+}
+
+function outputFrom(task, extra = []) {
+  const blocks = [...task.blocks, ...extra];
+  const slot = task.output;
+  slot.text = mergeDraft(task.draft, textOf(blocks));
+  slot.citations = citationsOf(blocks);
+  if (!slot.frame) slot.frame = requestAnimationFrame(() => renderOutput(slot));
+}
+
+function makeOutput(element) {
+  return { element, text: '', citations: [], frame: 0 };
+}
+
+function cardFor(step) {
+  const article = node('article', 'card');
+  article.id = 'step-' + step;
+  const header = node('header', 'card-head');
+  const title = node('h2', '', STEP_NAMES[step]);
+  title.id = article.id + '-title';
+  article.setAttribute('aria-labelledby', title.id);
+  const status = node('span', 'status');
+  status.setAttribute('role', 'status');
+  header.append(node('span', 'step-label', 'Step ' + step), title, status);
+  const body = node('div', 'card-body markdown');
+  const foot = node('div', 'card-foot');
+  foot.hidden = true;
+  article.append(header, body, foot);
+  report.append(article);
+  const card = { article, status, body, foot, output: makeOutput(body), step };
+  job.cards[step] = card;
+  refresh();
+  reveal(article);
+  return card;
+}
+
+function cardStatus(card, value, tone = '') {
+  if (card.status.textContent !== value) card.status.textContent = value;
+  card.status.dataset.tone = tone;
+}
+
+function reveal(element) {
+  requestAnimationFrame(() => element.scrollIntoView({ behavior: 'instant', block: 'nearest' }));
+}
+
+const progress = STEP_LABELS.map((label, step) => {
+  const item = node('li');
+  const button = node('button');
+  button.type = 'button';
+  const state = node('span', 'progress-state');
+  button.append(node('span', 'index', String(step).padStart(2, '0')), node('span', '', label), state);
+  button.addEventListener('click', () => reveal(job.cards[step].article));
+  item.append(button);
+  $('progress').append(item);
+  return { button, state };
+});
+
+function refresh() {
+  $('stop').disabled = !operation;
+  $('start').disabled = $('top-start').disabled = Boolean(operation);
+  $('settings-open').disabled = Boolean(operation);
+  $('export').disabled = !job || !job.cards.some(card => card.output.text) && !job.chat?.turns.some(turn => turn.output?.text || turn.user);
+  $('empty').hidden = Boolean(job);
+  $('session-summary').hidden = !job;
+  if (job) {
+    const summary = $('session-summary');
+    summary.replaceChildren(node('strong', '', job.industry), node('span', '', job.config.model),
+      node('span', '', job.search ? '联网核实已启用' : '联网核实已关闭'));
+    if (job.boundaryName) summary.append(node('span', '', '边界 · ' + job.boundaryName));
+  }
+  progress.forEach(({ button, state }, step) => {
+    const card = job?.cards[step];
+    button.disabled = !card;
+    if (step === job?.activeStep) button.setAttribute('aria-current', 'step');
+    else button.removeAttribute('aria-current');
+    state.textContent = card?.status.dataset.tone === 'error' ? '出错' : card?.completed ? '完成' : '';
+  });
+}
+
+function showNotice(message) {
+  const notice = $('notice');
+  notice.textContent = message;
+  notice.hidden = !message;
+}
+
+function runOperation(action) {
+  if (operation) return;
+  const controller = new AbortController();
+  operation = controller;
+  refresh();
+  void (async () => {
+    try {
+      await action(controller.signal);
+    } finally {
+      operation = null;
+      refresh();
+    }
+  })();
+}
+
+function actionButton(label, action, primary = false) {
+  const button = node('button', primary ? 'primary' : '', label);
+  button.type = 'button';
+  button.addEventListener('click', action);
+  return button;
+}
+
+const CANDIDATE_WORDS = '一二三四';
+
+function candidateBoundaries(text) {
+  const candidates = [];
+  const lines = text.split('\n');
+  const chineseNumber = /^(?:候选(?:边界|方案|选项)?|(?:边界|方案|选项))\s*(?:[（(]?\s*)?([一二三四1-4A-D])(?:[）)]|\b|(?=[：:｜|、.（(·\s—-]|$))\s*(.*)$/i;
+  const orderedTitle = /^([1-4一二三四A-D])\s*[.、)）:：]\s*(\S.*)$/;
+  for (const [index, original] of lines.entries()) {
+    const line = original.trim().replace(/^(?:#{1,6}\s+|[-+*]\s+)/, '').replace(/\*{1,2}|_{1,2}/g, '');
+    const explicit = chineseNumber.exec(line);
+    const ordered = orderedTitle.exec(line);
+    const heading = /^#{1,6}\s/.test(original.trim());
+    if (!explicit && (!ordered || /^\s/.test(original) && !heading)) continue;
+    const [, id, rawTitle] = explicit || ordered;
+    const position = CANDIDATE_WORDS.indexOf(id);
+    const number = position >= 0 ? position + 1 : /^[A-D]$/i.test(id) ? id.toUpperCase().charCodeAt(0) - 64 : Number(id);
+    const title = rawTitle.replace(/^[ ：:｜|、.·\-—）)]+/, '').replace(/^[（(](.+)[）)]$/, '$1').trim();
+    if (!title && !explicit) continue;
+    candidates.push({ index, number, title });
+  }
+  const explicitList = candidates.filter(item => /(?:候选|方案|选项|边界)/.test(lines[item.index]));
+  const numbered = explicitList.length >= 2 ? explicitList : candidates;
+  let sequence = [];
+  for (const item of numbered) {
+    if (item.number === 1) {
+      if (sequence.length >= 2) break;
+      sequence = [item];
+    } else if (item.number === sequence.length + 1 && sequence.length < 4 && sequence.length) {
+      sequence.push(item);
+    }
+  }
+  if (sequence.length < 2) return [];
+  return sequence.map((item, index) => {
+    const next = sequence[index + 1]?.index ?? lines.length;
+    const boundary = lines.slice(item.index, next);
+    const closing = boundary.findIndex((line, offset) => offset > 0 && /^\s*[*_# ]*(?:请问|你想|你希望|你更|你要|你说|你选|请选择|你指的|上面哪|以上哪|你研究的是|告诉我你)/.test(line) && /选|哪|组合/.test(line));
+    return {
+      label: '候选' + CANDIDATE_WORDS[index],
+      title: item.title || '候选' + CANDIDATE_WORDS[index],
+      content: boundary.slice(0, closing < 0 ? boundary.length : closing).join('\n').trim()
+    };
+  });
+}
+
+function boundaryActions(card) {
+  card.foot.hidden = false;
+  card.foot.replaceChildren();
+  const choices = node('div', 'choices');
+  for (const candidate of candidateBoundaries(card.output.text)) {
+    const label = candidate.title === candidate.label ? candidate.label : candidate.label + ' · ' + candidate.title;
+    choices.append(actionButton(label, () => selectBoundary(candidate.title, candidate.content)));
+  }
+  if (choices.childNodes.length) card.foot.append(choices);
+  const form = node('form', 'form-row boundary-form');
+  const label = node('label', '', '自定义边界');
+  const input = node('input');
+  input.required = true;
+  input.maxLength = 1000;
+  input.placeholder = '可交叉组合，例如：候选一的上游 + 候选二的终端';
+  const submit = node('button', 'primary', '确认边界');
+  submit.type = 'submit';
+  label.append(input);
+  form.append(label, submit);
+  card.foot.append(form);
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const value = input.value.trim();
+    if (value) selectBoundary(value, value);
+    else input.focus();
+  });
+}
+
+function completeStatus(task, truncated = false) {
+  const suffix = ' · 检索 ' + task.searches.size + ' 次';
+  if (truncated) cardStatus(task.card, '可能被截断' + suffix, 'warn');
+  else if (task.searchErrors.size) cardStatus(task.card, '完成' + suffix + ' · 部分检索失败', 'warn');
+  else cardStatus(task.card, '完成' + suffix);
+}
+
+function taskFor(card, prompt, output = card.output) {
+  job.history.push({ role: 'user', content: prompt });
+  return { card, output, blocks: [], draft: '', draftCommitted: false, searches: new Set(), searchErrors: new Set() };
+}
+
+function turnConfig() {
+  const sameEndpoint = config.endpoint === job.config.endpoint;
+  return sameEndpoint ? { ...job.config, key: config.key, auth: config.auth } : job.config;
+}
+
+async function runTask(task, signal) {
+  const current = turnConfig();
+  let retries = 0;
+  let continuations = 0;
+  while (true) {
+    signal.throwIfAborted();
+    const canDisableSearch = !current.official && job.search && !job.history.some(message => message.role === 'assistant');
+    cardStatus(task.card, continuations ? '继续生成中…' : '生成中…');
+    const recovery = task.draft && !task.draftCommitted ? {
+      role: 'user',
+      content: [
+        { type: 'text', text: '网络中断前已经收到以下正文。请沿用这一部分，从最后一个段落之后续写，只输出后续部分。' },
+        { type: 'text', text: task.draft }
+      ]
+    } : null;
+    const messages = recovery ? [...job.history, recovery] : job.history;
+    let attemptBlocks = [];
+    let attemptSearches = 0;
+    let result;
+    try {
+      result = await streamMessage(current, requestBody(messages, current, job.search), signal,
+        ({ blocks, searches, searching }) => {
+          attemptBlocks = blocks;
+          attemptSearches = searches.size;
+          outputFrom(task, blocks);
+          if (task.output.text) $('export').disabled = false;
+          const count = task.searches.size + searches.size;
+          cardStatus(task.card, searching ? '检索中…（第 ' + count + ' 次）' : '生成中…');
+        });
+      if (canDisableSearch && [...result.searchErrors].some(code => SEARCH_CODES.has(code))) {
+        throw new ApiError('平台不支持联网核实。', { searchUnsupported: true });
+      }
+    } catch (error) {
+      // 只有纯文本段落能从半截流中恢复，途中调用检索的片段从完整消息重发。
+      if ((signal.aborted || error.retry) && !task.blocks.length && !attemptSearches) {
+        const draft = mergeDraft(task.draft, textOf(attemptBlocks));
+        const lastBreak = draft.lastIndexOf('\n\n');
+        if (lastBreak >= 0) task.draft = draft.slice(0, lastBreak + 2);
+      }
+      if (signal.aborted) throw signal.reason;
+      if (canDisableSearch && error.searchUnsupported) {
+        job.search = false;
+        task.draft = '';
+        outputFrom(task);
+        showNotice('此平台不支持联网核实，已关闭检索并重新请求。本次后续分析按无检索规则生成。');
+        refresh();
+        continue;
+      }
+      if (!error.retry || retries >= RETRY_DELAYS.length) throw error;
+      const delay = RETRY_DELAYS[retries++];
+      cardStatus(task.card, '连接中断 · 正在重试 ' + retries + '/' + RETRY_DELAYS.length, 'warn');
+      await waitForRetry(delay, signal);
+      continue;
+    }
+
+    signal.throwIfAborted();
+    for (const id of result.searches) task.searches.add(id);
+    for (const error of result.searchErrors) task.searchErrors.add(error);
+    outputFrom(task, result.blocks);
+    if (result.stopReason === 'refusal') {
+      const error = new ApiError('被安全分类器拒绝。');
+      error.refused = true;
+      throw error;
+    }
+    if (!['pause_turn', 'end_turn', 'max_tokens', 'stop_sequence'].includes(result.stopReason)) {
+      throw new ApiError('接口以 ' + result.stopReason + ' 结束，本步骤尚未完成。');
+    }
+
+    if (result.stopReason !== 'pause_turn' && !task.output.text.trim()) {
+      throw new ApiError('模型结束了请求，但没有输出正文。');
+    }
+    // 只有完整结束的响应片段才能加入历史。检索及思考块按服务端原样回传。
+    if (recovery) {
+      job.history.push(recovery);
+      task.draftCommitted = true;
+    }
+    task.blocks.push(...result.blocks);
+    job.history.push({ role: 'assistant', content: result.blocks });
+    if (result.stopReason !== 'pause_turn') {
+      completeStatus(task, result.stopReason === 'max_tokens');
+      return;
+    }
+    if (continuations >= PAUSE_LIMIT) throw new ApiError('已达到自动续传上限。可以手动从最近的续传点继续。');
+    continuations++;
+    retries = 0;
+  }
+}
+
+function failedTask(task, error, signal, retry) {
+  const stopped = signal.aborted;
+  cardStatus(task.card, stopped ? '已停止' : '出错 · ' + error.message, stopped ? 'warn' : 'error');
+  const foot = task.card.foot;
+  foot.replaceChildren();
+  foot.hidden = Boolean(error.refused);
+  if (!error.refused) foot.append(actionButton('重试本步并继续', retry, true));
+}
+
+function beginAnalysis(industry) {
+  if (operation) return;
+  if (!config.key) {
+    openSettings('输入 API Key 后即可开始分析。');
+    return;
+  }
+  $('industry').value = industry;
+  showNotice('');
+  report.replaceChildren();
+  job = { industry, config: { ...config }, search: config.search, history: [], cards: [], activeStep: 0, pending: null, boundaryChosen: false };
+  runOperation(runAnalysis);
+}
+
+function selectBoundary(name, choice) {
+  if (operation || job.boundaryChosen) return;
+  job.boundaryChosen = true;
+  job.boundaryName = name;
+  job.choice = choice;
+  const card = job.cards[0];
+  card.foot.replaceChildren(node('p', 'helper', '已确认 · ' + name));
+  job.activeStep = 1;
+  runOperation(runAnalysis);
+}
+
+async function runAnalysis(signal) {
+  while (job.activeStep <= 4) {
+    const step = job.activeStep;
+    const variables = { industry: job.industry, choice: job.choice };
+    const prompt = PROMPTS[step + 1].replace(/\$\{(industry|choice)\}/g, (_, variable) => variables[variable]);
+    const task = job.pending ?? (job.pending = taskFor(cardFor(step), prompt));
+    task.card.foot.hidden = true;
+    try {
+      await runTask(task, signal);
+    } catch (error) {
+      failedTask(task, error, signal, () => runOperation(runAnalysis));
+      return;
+    }
+    task.card.completed = true;
+    job.pending = null;
+    if (step === 0) {
+      renderOutput(task.output);
+      boundaryActions(task.card);
+      return;
+    }
+    job.activeStep++;
+  }
+
+  const entry = cardFor(5);
+  cardStatus(entry, '可选');
+  entry.foot.hidden = false;
+  entry.foot.append(
+    node('p', 'helper', '用 15 轮问答核对报告中的推断和缺口，最后生成诊断。'),
+    actionButton('进入从业者拷问', beginChat, true)
+  );
+}
+
+function beginChat() {
+  if (operation || job.chat) return;
+  const card = job.cards[5];
+  const log = node('div', 'chat-log');
+  card.body.append(log);
+  job.chat = { card, log, replies: 0, turns: [], pending: null };
+  queueChat(null);
+}
+
+function queueChat(answer) {
+  const chat = job.chat;
+  if (operation || chat.pending || chat.replies >= CHAT_LIMIT) return;
+  let prompt = PROMPTS[6];
+  if (answer !== null) {
+    const round = chat.replies + 1;
+    const instruction = round === CHAT_LIMIT
+      ? '第 15 / 15 轮用户回答已收到。请按开场规则跳出角色，直接输出完整诊断。'
+      : '已收到第 ' + round + ' / 15 轮用户回答。请继续按开场规则追问。';
+    prompt = [{ type: 'text', text: answer }, { type: 'text', text: '工作台轮次记录：' + instruction }];
+    const bubble = node('div', 'bubble user');
+    bubble.append(node('p', '', answer));
+    chat.log.append(bubble);
+  }
+  const element = node('div', 'bubble assistant markdown');
+  const output = makeOutput(element);
+  chat.log.append(element);
+  chat.turns.push({ user: answer, output, diagnosis: answer !== null && chat.replies + 1 === CHAT_LIMIT });
+  chat.pending = { task: taskFor(chat.card, prompt, output), answer };
+  reveal(element);
+  runOperation(runChat);
+}
+
+async function runChat(signal) {
+  const chat = job.chat;
+  const { task, answer } = chat.pending;
+  chat.card.foot.hidden = true;
+  try {
+    await runTask(task, signal);
+  } catch (error) {
+    failedTask(task, error, signal, () => runOperation(runChat));
+    return;
+  }
+  chat.pending = null;
+  if (answer !== null) chat.replies++;
+  if (chat.replies === CHAT_LIMIT) {
+    chat.card.completed = true;
+    cardStatus(chat.card, '15 / 15 轮 · 诊断已生成' + (chat.card.status.dataset.tone === 'warn' ? ' · ' + chat.card.status.textContent : ''), chat.card.status.dataset.tone);
+    return;
+  }
+  const note = chat.card.status.dataset.tone === 'warn' ? ' · ' + chat.card.status.textContent : '';
+  cardStatus(chat.card, '第 ' + (chat.replies + 1) + ' / 15 轮 · 等待你的回答' + note, chat.card.status.dataset.tone);
+  const form = node('form', 'form-row');
+  const label = node('label', '', '你的回答');
+  const input = node('textarea');
+  input.rows = 2;
+  input.required = true;
+  input.maxLength = 8000;
+  input.placeholder = '可以写出你的依据、观察和还没核实的部分';
+  label.append(input);
+  const send = node('button', 'primary', '发送');
+  send.type = 'submit';
+  form.append(label, send);
+  chat.card.foot.hidden = false;
+  chat.card.foot.replaceChildren(form);
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const value = input.value.trim();
+    if (value) queueChat(value);
+    else input.focus();
+  });
+  reveal(form);
+}
+
+function outputMarkdown(output) {
+  const parts = [output.text];
+  if (output.citations.length) {
+    parts.push('**检索引用**', output.citations.map(([url, title]) =>
+      '- [' + title.replace(/[\\\[\]\r\n]/g, ' ') + '](<' + url + '>)').join('\n'));
+  }
+  return parts.join('\n\n');
+}
+
+function exportReport() {
+  const parts = ['# 行业老炮儿 · ' + job.industry, '模型：' + job.config.model];
+  if (job.choice) parts.push('## 已确认边界', job.choice);
+  for (const card of job.cards) {
+    if (card.output.text) parts.push('## Step ' + card.step + ' · ' + STEP_NAMES[card.step], outputMarkdown(card.output));
+  }
+  if (job.chat?.turns.length) {
+    parts.push('## Step 5 · 从业者拷问');
+    for (const turn of job.chat.turns) {
+      if (turn.user) parts.push('### 我的回答', turn.user);
+      if (turn.output.text) parts.push(turn.diagnosis ? '### 诊断' : '### 从业者', outputMarkdown(turn.output));
+    }
+  }
+  const blob = new Blob([parts.join('\n\n') + '\n'], { type: 'text/markdown;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const anchor = node('a');
+  anchor.href = url;
+  anchor.download = '行业老炮儿-' + job.industry.replace(/[\\/:*?"<>|\x00-\x1F]/g, '-').slice(0, 80) + '.md';
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function connectionStatus(message, error = false) {
+  const status = $('connection-status');
+  status.textContent = message;
+  status.hidden = !message;
+  status.style.color = error ? 'var(--danger)' : 'var(--muted)';
+}
+
+function updateEndpointPreview() {
+  try {
+    $('endpoint-preview').textContent = '请求端点 · ' + endpointFor($('base-url').value);
+  } catch {
+    $('endpoint-preview').textContent = '输入完整 API 地址后可预览实际请求端点。';
+  }
+}
+
+let keyEndpoint = '';
+
+function openSettings(message = '') {
+  keyEndpoint = config.endpoint;
+  $('base-url').value = config.base;
+  $('model').value = config.model;
+  $('auth').value = config.auth;
+  $('api-key').value = config.key;
+  $('web-search').checked = config.search;
+  updateEndpointPreview();
+  connectionStatus(message);
+  dialog.showModal();
+  if (!config.key) $('api-key').focus();
+}
+
+$('settings-open').addEventListener('click', () => openSettings());
+$('base-url').addEventListener('input', () => {
+  updateEndpointPreview();
+  let endpoint;
+  try { endpoint = endpointFor($('base-url').value); } catch { endpoint = ''; }
+  if (endpoint !== keyEndpoint) {
+    $('api-key').value = '';
+    keyEndpoint = endpoint;
+    connectionStatus('API 地址已更改，请输入对应地址的 Key。');
+  }
+});
+$('settings-close').addEventListener('click', () => dialog.close());
+settingsForm.addEventListener('submit', event => {
+  event.preventDefault();
+  try {
+    const value = readSettings();
+    if (!value) return;
+    config = value;
+    dialog.close();
+    $('industry').focus();
+  } catch (error) {
+    connectionStatus(error.message, true);
+  }
+});
+
+let checkController;
+$('connection-test').addEventListener('click', async event => {
+  const button = event.currentTarget;
+  if (checkController) {
+    checkController.abort();
+    return;
+  }
+  let current;
+  try {
+    current = readSettings();
+    if (!current) return;
+  } catch (error) {
+    connectionStatus(error.message, true);
+    return;
+  }
+  const controller = new AbortController();
+  checkController = controller;
+  button.textContent = '停止测试';
+  connectionStatus('正在发送一条短消息验证连接…');
+  try {
+    const result = await streamMessage(current, {
+      model: current.model, max_tokens: 64, stream: true, messages: [{ role: 'user', content: 'Reply with only OK.' }]
+    }, controller.signal);
+    if (result.stopReason === 'refusal') throw new ApiError('测试请求被拒绝。');
+    if (!result.servedModel) throw new ApiError('接口未报告实际模型 ID。');
+    connectionStatus('连接成功 · 接口报告模型 ' + result.servedModel +
+      (result.stopReason === 'max_tokens' ? ' · 测试响应达到 token 上限' : ''));
+  } catch (error) {
+    connectionStatus(controller.signal.aborted ? '已停止连接测试。' : '连接失败 · ' + error.message, !controller.signal.aborted);
+  } finally {
+    checkController = null;
+    button.textContent = '测试连接';
+  }
+});
+dialog.addEventListener('close', () => {
+  checkController?.abort();
+  $('api-key').value = '';
+});
+
+$('industry-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const industry = $('industry').value.trim();
+  if (industry) beginAnalysis(industry);
+  else $('industry').focus();
+});
+$('stop').addEventListener('click', () => operation?.abort());
+$('export').addEventListener('click', exportReport);
+refresh();
+</script>
+</body>
+</html>
