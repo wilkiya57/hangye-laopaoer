@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="shared-api-origin" content="">
 <title>行业老炮儿 · 行业分析工作台</title>
 <style>
   :root {
@@ -142,6 +143,7 @@
   .settings-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); }
   .settings-head h2 { font-size: 18px; margin: 0; }
   .settings-body { display: grid; gap: 11px; }
+  .direct-settings:not([hidden]) { display: contents; }
   .settings-body label { display: grid; gap: 5px; font-size: 13px; }
   .settings-body .check-label { display: flex; align-items: center; gap: 7px; }
   .check-label input { width: auto; }
@@ -227,32 +229,35 @@
       <button type="button" id="settings-close">关闭</button>
     </header>
     <div class="settings-body">
-      <label for="base-url">API 地址
-        <input id="base-url" type="url" placeholder="https://api.anthropic.com" spellcheck="false" autocomplete="off" required>
-      </label>
-      <label for="model">模型 ID
-        <input id="model" list="model-options" spellcheck="false" autocomplete="off" required maxlength="200">
-      </label>
-      <datalist id="model-options">
-        <option value="claude-opus-5-5"></option>
-        <option value="anthropic/claude-opus-5-5"></option>
-        <option value="claude-opus-5"></option>
-        <option value="anthropic/claude-opus-5"></option>
-      </datalist>
-      <label for="auth">认证方式
-        <select id="auth">
-          <option value="auto">自动识别</option>
-          <option value="api-key">x-api-key</option>
-          <option value="bearer">Authorization: Bearer</option>
-        </select>
-      </label>
-      <label for="api-key">API Key
-        <input id="api-key" type="password" autocomplete="off" spellcheck="false" required>
-      </label>
+      <div id="direct-settings" class="direct-settings">
+        <label for="base-url">API 地址
+          <input id="base-url" type="url" placeholder="https://api.anthropic.com" spellcheck="false" autocomplete="off" required>
+        </label>
+        <label for="model">模型 ID
+          <input id="model" list="model-options" spellcheck="false" autocomplete="off" required maxlength="200">
+        </label>
+        <datalist id="model-options">
+          <option value="claude-opus-5-5"></option>
+          <option value="anthropic/claude-opus-5-5"></option>
+          <option value="claude-opus-5"></option>
+          <option value="anthropic/claude-opus-5"></option>
+        </datalist>
+        <label for="auth">认证方式
+          <select id="auth">
+            <option value="auto">自动识别</option>
+            <option value="api-key">x-api-key</option>
+            <option value="bearer">Authorization: Bearer</option>
+          </select>
+        </label>
+        <label for="api-key">API Key
+          <input id="api-key" type="password" autocomplete="off" spellcheck="false" required>
+        </label>
+        <p id="endpoint-preview" class="helper"></p>
+        <p class="helper">直连可用 Anthropic Key。使用 Cherry Studio 时，填「设置 → 统一网关」中的地址和网关 Key，模型 ID 以网关提供为准。</p>
+        <p class="helper">Key 仅保存在当前页面内存。报告会发送到上方地址。已有会话保留启动时的地址、模型和检索配置。</p>
+      </div>
+      <p id="shared-settings" class="helper" hidden>当前使用工作台提供的 Claude Opus 5.5。分析请求由工作台转发至 CherryIN。</p>
       <label class="check-label"><input id="web-search" type="checkbox">启用联网核实</label>
-      <p id="endpoint-preview" class="helper"></p>
-      <p class="helper">直连可用 Anthropic Key。使用 Cherry Studio 时，填「设置 → 统一网关」中的地址和网关 Key，模型 ID 以网关提供为准。</p>
-      <p class="helper">Key 仅保存在当前页面内存。报告会发送到上方地址。已有会话保留启动时的地址、模型和检索配置。</p>
       <p id="connection-status" class="helper" role="status" hidden></p>
     </div>
     <footer class="settings-foot">
@@ -276,6 +281,7 @@ const PROMPTS = [
 ];
 const DEFAULT_MODEL = 'claude-opus-5-5';
 const OFFICIAL_BASE = 'https://api.anthropic.com';
+const SHARED_MODEL = 'anthropic/claude-opus-5.5';
 const STEP_NAMES = ['边界切分', '结构层', '三条流转链', '议价能力', '约束 / 节奏 / 异常', '从业者拷问'];
 const STEP_LABELS = ['边界切分', '结构层', '三条流转链', '议价能力', '约束与异常', '从业者拷问'];
 const SEARCH_TOOL = { type: 'web_search_20260209', name: 'web_search', max_uses: 12 };
@@ -289,7 +295,11 @@ const $ = id => document.getElementById(id);
 const settingsForm = $('settings-form');
 const dialog = $('settings');
 const report = $('report');
-let config = { endpoint: OFFICIAL_BASE + '/v1/messages', base: OFFICIAL_BASE, model: DEFAULT_MODEL, auth: 'auto', key: '', search: true, official: true };
+const sharedOrigin = document.querySelector('meta[name="shared-api-origin"]').content.trim();
+const sharedBase = location.protocol === 'https:' && sharedOrigin ? new URL(sharedOrigin).origin : '';
+let config = sharedBase
+  ? { endpoint: sharedBase + '/v1/messages', model: SHARED_MODEL, search: true, shared: true }
+  : { endpoint: OFFICIAL_BASE + '/v1/messages', base: OFFICIAL_BASE, model: DEFAULT_MODEL, auth: 'auto', key: '', search: true, official: true };
 let job = null;
 let operation = null;
 let usage = { input: 0, output: 0 };
@@ -309,6 +319,7 @@ function endpointFor(value) {
 }
 
 function readSettings() {
+  if (config.shared) return { ...config, search: $('web-search').checked };
   if (!settingsForm.reportValidity()) return null;
   const endpoint = endpointFor($('base-url').value);
   const model = $('model').value.trim();
@@ -326,6 +337,7 @@ function readSettings() {
 }
 
 function headersFor(current) {
+  if (current.shared) return { 'content-type': 'application/json' };
   const keyHeader = current.auth === 'api-key' || (current.auth === 'auto' && current.official);
   const headers = {
     'content-type': 'application/json',
@@ -346,7 +358,8 @@ class ApiError extends Error {
 }
 
 function redact(value, key) {
-  return String(value).split(key).join('[已隐藏]').replace(/\bsk-ant-[A-Za-z0-9_-]+/g, '[已隐藏]');
+  const message = String(value);
+  return (key ? message.split(key).join('[已隐藏]') : message).replace(/\bsk-[A-Za-z0-9_-]{16,}/g, '[已隐藏]');
 }
 
 function unsupportedSearch(error, status = 400) {
@@ -1081,7 +1094,7 @@ function failedTask(task, error, signal, retry) {
 
 function beginAnalysis(industry) {
   if (operation) return;
-  if (!config.key) {
+  if (!config.shared && !config.key) {
     openSettings('输入 API Key 后即可开始分析。');
     return;
   }
@@ -1259,6 +1272,13 @@ function updateEndpointPreview() {
 let keyEndpoint = '';
 
 function openSettings(message = '') {
+  if (config.shared) {
+    $('web-search').checked = config.search;
+    connectionStatus('');
+    dialog.showModal();
+    $('web-search').focus();
+    return;
+  }
   keyEndpoint = config.endpoint;
   $('base-url').value = config.base;
   $('model').value = config.model;
@@ -1269,6 +1289,14 @@ function openSettings(message = '') {
   connectionStatus(message);
   dialog.showModal();
   if (!config.key) $('api-key').focus();
+}
+
+if (config.shared) {
+  $('settings-title').textContent = '分析设置';
+  $('direct-settings').hidden = true;
+  $('shared-settings').hidden = false;
+  $('connection-test').hidden = true;
+  for (const field of $('direct-settings').querySelectorAll('input, select')) field.disabled = true;
 }
 
 $('settings-open').addEventListener('click', () => openSettings());
